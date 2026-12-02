@@ -1,0 +1,30 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+**/credentials.*
+**/*-credentials.*
+**/secrets.*
+**/*-secrets.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local databases and private patient exports
+*.db
+*.sqlite
+*.sqlite3
+patient-data/
+private-patient-data/
+patient-exports/
+**/*patient-export*
+
+# Dependencies and local tooling
+node_modules/
+.venv/
+venv/
+__pycache__/
+.DS_Store
+Thumbs.db
+.vscode/

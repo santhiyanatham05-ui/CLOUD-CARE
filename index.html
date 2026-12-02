@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudCare - Cloud-Based Hospital Management System</title>
+  <meta name="description" content="CloudCare - Modern, professional, cloud-ready Hospital Management System dashboard built with HTML, CSS, and JavaScript.">
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6.5.1 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Chart.js 4.4.1 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Supabase JS Client v2 (Prepared for Cloud Database Connection) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- CloudCare Modular CSS Stylesheets -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+  <!-- App Wrapper Shell -->
+  <div class="app-container">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- ====================================================================
+         LEFT SIDEBAR NAVIGATION
+         ==================================================================== -->
+    <aside class="app-sidebar" id="appSidebar">
+      <!-- Brand Header -->
+      <div class="sidebar-header">
+        <a href="index.html" class="brand-link">
+          <div class="brand-icon-box">
+            <i class="fa-solid fa-hospital-user"></i>
+          </div>
+          <div class="brand-title">
+            <span class="brand-name">Cloud<span>Care</span></span>
+            <span class="brand-subtitle">Hospital Cloud OS</span>
+          </div>
+        </a>
+        <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="sidebar-nav">
+        <!-- Main Section -->
+        <div class="nav-section">
+          <div class="nav-section-title">Clinical Hub</div>
+          <ul class="nav-list">
+            <li class="nav-item active">
+              <a href="#" class="nav-link">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Dashboard</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#patient-registration-section" class="nav-link">
+                <i class="fa-solid fa-hospital-user"></i>
+                <span>Patient Registration</span>
+                <span class="nav-badge" id="sidebarPatientBadge">0</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#appointments-section" class="nav-link">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Appointments</span>
+                <span class="nav-badge" style="background-color: var(--color-primary-600);">48</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#queue-section" class="nav-link">
+                <i class="fa-solid fa-list-ol"></i>
+                <span>Patient Queue</span>
+                <span class="nav-badge" id="sidebarQueueBadge">0</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#doctors-section" class="nav-link">
+                <i class="fa-solid fa-user-doctor"></i>
+                <span>Doctors & Staff</span>
+                <span class="nav-badge" id="sidebarDoctorsBadge" style="background-color: var(--color-purple);">0</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#wards-section" class="nav-link">
+                <i class="fa-solid fa-hospital"></i>
+                <span>Wards & Beds</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Management Section -->
+        <div class="nav-section">
+          <div class="nav-section-title">Operations</div>
+          <ul class="nav-list">
+            <li class="nav-item">
+              <a href="#" class="nav-link">
+                <i class="fa-solid fa-prescription-bottle-medical"></i>
+                <span>Pharmacy</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#" class="nav-link">
+                <i class="fa-solid fa-flask-vial"></i>
+                <span>Laboratory & Tests</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#" class="nav-link">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+                <span>Billing & Invoices</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#" class="nav-link" data-open-modal="modalSupabaseSetup">
+                <i class="fa-solid fa-cloud"></i>
+                <span>Supabase Database</span>
+                <span class="nav-badge" style="background-color: #10b981;">Ready</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- Sidebar Footer: Supabase Cloud Connectivity Card -->
+      <div class="sidebar-footer">
+        <div class="cloud-status-card" data-open-modal="modalSupabaseSetup" title="Click to view/edit Supabase configuration">
+          <div class="cloud-status-header">
+            <span class="cloud-badge-title">
+              <i class="fa-solid fa-database"></i> Supabase Cloud
+            </span>
+            <span class="status-pill" id="sidebarSupabaseBadge">
+              <span class="pulse-dot pulse-green"></span> Standby
+            </span>
+          </div>
+          <p>Configured for real-time cloud sync. Click to connect project.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ====================================================================
+         MAIN VIEWPORT
+         ==================================================================== -->
+    <div class="app-main">
+
+      <!-- Header Topbar -->
+      <header class="app-header">
+        <div class="header-left">
+          <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Toggle navigation menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="hospital-meta">
+            <span class="hospital-name">
+              <i class="fa-solid fa-circle-h text-primary"></i>
+              Central Medical Campus • Wing A
+            </span>
+            <div class="live-time-wrapper">
+              <i class="fa-solid fa-heart-pulse"></i>
+              <span id="liveClockText">Updating time...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Search Bar -->
+        <div class="header-search">
+          <div class="search-input-wrapper">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="globalSearchInput" class="search-input" placeholder="Search patients, doctors, records...">
+            <span class="search-shortcut">Ctrl+K</span>
+          </div>
+        </div>
+
+        <!-- Header Actions & User Profile -->
+        <div class="header-right">
+          <!-- Quick Patient Registration Alert Button -->
+          <button class="btn btn-primary btn-sm" data-open-modal="modalNewPatient" title="Register New Patient">
+            <i class="fa-solid fa-user-plus"></i>
+            <span class="d-none d-sm-inline">Register Patient</span>
+          </button>
+
+          <!-- Notification Bell -->
+          <button class="header-action-btn" title="Emergency & System Alerts">
+            <i class="fa-regular fa-bell"></i>
+            <span class="header-badge">3</span>
+          </button>
+
+          <!-- User Profile -->
+          <div class="user-profile-menu" title="Administrator Profile">
+            <div class="user-avatar">SJ</div>
+            <div class="user-info">
+              <span class="user-name">Dr. Sarah Jenkins</span>
+              <span class="user-role">Chief Administrator</span>
+            </div>
+            <i class="fa-solid fa-chevron-down text-muted" style="font-size: 0.7rem; margin-left: 0.2rem;"></i>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Dashboard Content -->
+      <main class="content-wrapper">
+
+        <!-- Supabase Cloud Integration Notice Banner -->
+        <section class="supabase-banner">
+          <div class="supabase-banner-left">
+            <div class="supabase-logo-pill">
+              <i class="fa-solid fa-bolt-lightning"></i>
+            </div>
+            <div class="supabase-banner-text">
+              <h3>
+                CloudCare Cloud Architecture
+                <span class="badge badge-supabase-ready" id="supabaseBannerStatus">
+                  <i class="fa-solid fa-circle-check"></i> Supabase Integration Ready
+                </span>
+              </h3>
+              <p>The system is pre-architected to seamlessly hook up with your Supabase PostgreSQL cloud database, authentication, and real-time streams.</p>
+            </div>
+          </div>
+          <button class="btn btn-primary" data-open-modal="modalSupabaseSetup">
+            <i class="fa-solid fa-plug"></i> Supabase Cloud Settings
+          </button>
+        </section>
+
+        <!-- Dashboard Title & Quick Actions Row -->
+        <div class="dashboard-topbar">
+          <div class="dashboard-title-area">
+            <h1>
+              <i class="fa-solid fa-stethoscope text-primary"></i>
+              Hospital Overview & Clinical Command
+            </h1>
+            <p>Real-time inpatient metrics, bed allocation, scheduled consultations, and emergency telemetry.</p>
+          </div>
+          <div class="dashboard-actions-group">
+            <button class="btn btn-secondary" data-open-modal="modalBookAppointment">
+              <i class="fa-regular fa-calendar-plus"></i> Book Appointment
+            </button>
+            <button class="btn btn-primary" data-open-modal="modalNewPatient">
+              <i class="fa-solid fa-user-plus"></i> Register Patient
+            </button>
+            <button class="btn btn-outline" data-open-modal="modalAddDoctor" style="background-color: #ffffff;">
+              <i class="fa-solid fa-user-doctor" style="color: var(--color-purple);"></i> Add Doctor
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             STAT CARDS ROW (5 METRICS)
+             ================================================================== -->
+        <section class="stats-grid">
+          <!-- Card 1: Total Admitted Patients -->
+          <div class="stat-card" style="--stat-accent: var(--color-primary-600);">
+            <div class="stat-header">
+              <span class="stat-label">Admitted Patients</span>
+              <div class="stat-icon-wrapper stat-icon-primary">
+                <i class="fa-solid fa-bed-pulse"></i>
+              </div>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value" id="statTotalPatients">184</div>
+              <div class="stat-trend trend-up">
+                <i class="fa-solid fa-arrow-trend-up"></i> +8.4%
+              </div>
+            </div>
+            <div class="stat-meta">Across 5 hospital wards</div>
+          </div>
+
+          <!-- Card 2: Bed Occupancy -->
+          <div class="stat-card" style="--stat-accent: var(--color-success);">
+            <div class="stat-header">
+              <span class="stat-label">Available Beds</span>
+              <div class="stat-icon-wrapper stat-icon-success">
+                <i class="fa-solid fa-procedures"></i>
+              </div>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value" id="statAvailableBeds">56 / 240</div>
+              <div class="stat-trend trend-up">
+                <i class="fa-solid fa-shield-halved"></i> 76.6% Occ.
+              </div>
+            </div>
+            <div class="stat-meta">56 beds ready for admission</div>
+          </div>
+
+          <!-- Card 3: Today's Appointments -->
+          <div class="stat-card" style="--stat-accent: var(--color-info);">
+            <div class="stat-header">
+              <span class="stat-label">Today's Appointments</span>
+              <div class="stat-icon-wrapper stat-icon-primary">
+                <i class="fa-solid fa-calendar-day"></i>
+              </div>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value" id="statTodayAppointments">48</div>
+              <div class="stat-trend trend-up text-primary">
+                <i class="fa-solid fa-clock"></i> 29 Completed
+              </div>
+            </div>
+            <div class="stat-meta">19 consultations remaining</div>
+          </div>
+
+          <!-- Card 4: Doctors On Duty -->
+          <div class="stat-card" style="--stat-accent: var(--color-purple);">
+            <div class="stat-header">
+              <span class="stat-label">Doctors On Duty</span>
+              <div class="stat-icon-wrapper stat-icon-purple">
+                <i class="fa-solid fa-user-doctor"></i>
+              </div>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value" id="statDoctorsDuty">32</div>
+              <div class="stat-trend trend-up" style="color: var(--color-purple);">
+                <i class="fa-solid fa-circle-check"></i> 100% Shift
+              </div>
+            </div>
+            <div class="stat-meta">5 surgeons currently in OT</div>
+          </div>
+
+          <!-- Card 5: Emergency Cases -->
+          <div class="stat-card" style="--stat-accent: var(--color-danger);">
+            <div class="stat-header">
+              <span class="stat-label">Critical / ER Cases</span>
+              <div class="stat-icon-wrapper stat-icon-danger">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </div>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value text-danger" id="statEmergencyCases">6</div>
+              <div class="stat-trend trend-down">
+                <span class="pulse-dot pulse-red"></span> ICU Monitored
+              </div>
+            </div>
+            <div class="stat-meta">Immediate telemetry active</div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             CHARTS SECTION (PATIENT INFLOW & DEPARTMENT OCCUPANCY)
+             ================================================================== -->
+        <section class="charts-grid">
+          <!-- Chart 1: Admissions & Discharges Trend -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">
+                  <i class="fa-solid fa-chart-line"></i> Patient Admission & Discharge Trends
+                </h2>
+                <span class="card-subtitle">Inpatient flow tracking over time</span>
+              </div>
+              <div class="chart-header-actions">
+                <button class="chart-tab-btn active" data-period="week">7 Days</button>
+                <button class="chart-tab-btn" data-period="month">Monthly</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container-rel">
+                <canvas id="admissionsChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 2: Department Patient Distribution -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">
+                  <i class="fa-solid fa-chart-pie"></i> Department Occupancy
+                </h2>
+                <span class="card-subtitle">Distribution across specialties</span>
+              </div>
+              <span class="badge badge-primary">Active</span>
+            </div>
+            <div class="card-body">
+              <div style="height: 180px; position: relative;">
+                <canvas id="departmentsChart"></canvas>
+              </div>
+              <div class="doughnut-legend-list">
+                <div class="doughnut-legend-item">
+                  <span class="doughnut-legend-label">
+                    <span class="legend-color-dot" style="background-color: #0284c7;"></span>
+                    Cardiology
+                  </span>
+                  <span class="doughnut-legend-val">35 Patients (24%)</span>
+                </div>
+                <div class="doughnut-legend-item">
+                  <span class="doughnut-legend-label">
+                    <span class="legend-color-dot" style="background-color: #ef4444;"></span>
+                    Emergency / Trauma
+                  </span>
+                  <span class="doughnut-legend-val">24 Patients (17%)</span>
+                </div>
+                <div class="doughnut-legend-item">
+                  <span class="doughnut-legend-label">
+                    <span class="legend-color-dot" style="background-color: #0ea5e9;"></span>
+                    Neurology
+                  </span>
+                  <span class="doughnut-legend-val">22 Patients (15%)</span>
+                </div>
+                <div class="doughnut-legend-item">
+                  <span class="doughnut-legend-label">
+                    <span class="legend-color-dot" style="background-color: #10b981;"></span>
+                    General Medicine & Others
+                  </span>
+                  <span class="doughnut-legend-val">62 Patients (44%)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             LOWER SECTION: TABLES & WIDGETS
+             ================================================================== -->
+        <div class="dashboard-main-grid">
+
+          <!-- Left Column: Tables -->
+          <div class="d-flex flex-column gap-6">
+
+            <!-- Card: Today's Consultations & Appointments Table -->
+            <div class="card" id="appointments-section">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">
+                    <i class="fa-regular fa-calendar-check"></i> Today's Appointments & Consultations
+                  </h2>
+                  <span class="card-subtitle">Real-time schedule of outpatient consultations</span>
+                </div>
+                <div class="table-filter-tabs">
+                  <button class="filter-tab active" data-filter="all">All</button>
+                  <button class="filter-tab" data-filter="Upcoming">Upcoming</button>
+                  <button class="filter-tab" data-filter="In Consultation">Active</button>
+                  <button class="filter-tab" data-filter="Completed">Done</button>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="medical-table">
+                  <thead>
+                    <tr>
+                      <th>Patient</th>
+                      <th>Physician / Dept</th>
+                      <th>Time Slot</th>
+                      <th>Status</th>
+                      <th>Category</th>
+                      <th style="text-align: right;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="appointmentsTableBody">
+                    <!-- Dynamic rendering by CloudCareApp -->
+                  </tbody>
+                </table>
+              </div>
+              <div class="card-footer flex-between">
+                <span class="text-muted" style="font-size: var(--font-size-xs);">Showing synchronized appointments</span>
+                <button class="btn btn-outline btn-sm" data-open-modal="modalBookAppointment">
+                  <i class="fa-solid fa-plus"></i> New Appointment
+                </button>
+              </div>
+            </div>
+
+            <div class="card" id="queue-section">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">
+                    <i class="fa-solid fa-list-ol"></i> Today's Patient Queue
+                  </h2>
+                  <span class="card-subtitle">Queue numbers follow today's appointment times.</span>
+                </div>
+                <button class="btn btn-outline btn-sm" id="btnRefreshQueue" type="button">
+                  <i class="fa-solid fa-arrows-rotate"></i> Refresh Queue
+                </button>
+              </div>
+              <div class="card-body">
+                <div class="queue-metrics-grid">
+                  <div class="queue-metric-card">
+                    <span class="queue-metric-label">Waiting</span>
+                    <strong class="queue-metric-value" id="queueWaitingCount">0</strong>
+                  </div>
+                  <div class="queue-metric-card queue-metric-current">
+                    <span class="queue-metric-label">Now attending</span>
+                    <strong class="queue-metric-value" id="queueCurrentServing">—</strong>
+                    <span class="queue-metric-meta" id="queueCurrentPatient">No patient is being seen</span>
+                  </div>
+                  <div class="queue-metric-card">
+                    <span class="queue-metric-label">Attended</span>
+                    <strong class="queue-metric-value" id="queueAttendedCount">0</strong>
+                  </div>
+                </div>
+                <div class="queue-demo-notice" id="queueDemoNotice" hidden>
+                  <i class="fa-solid fa-circle-info"></i>
+                  Demo examples are frontend-only. Queue changes reset when you refresh and are never saved to Supabase.
+                </div>
+
+                <form id="queueLookupForm" class="queue-lookup-form">
+                  <div class="form-group">
+                    <label class="form-label" for="queueLookupInput">Check your queue position</label>
+                    <input type="text" id="queueLookupInput" class="form-control" placeholder="Enter your appointment number (e.g. APT-801)" autocomplete="off">
+                  </div>
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-magnifying-glass"></i> Check Position
+                  </button>
+                </form>
+                <div class="queue-lookup-result" id="queueLookupResult" aria-live="polite"></div>
+              </div>
+              <div class="table-responsive">
+                <table class="medical-table">
+                  <thead>
+                    <tr>
+                      <th>Queue No.</th>
+                      <th>Appointment No.</th>
+                      <th>Patient</th>
+                      <th>Time / Doctor</th>
+                      <th>Status</th>
+                      <th style="text-align: right;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="queueTableBody">
+                    <tr><td colspan="6" class="queue-empty">Loading today's queue…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="card-footer flex-between">
+                <span class="text-muted" style="font-size: var(--font-size-xs);">Waiting-ahead counts only patients with Upcoming appointments before your queue number.</span>
+                <button class="btn btn-primary btn-sm" id="btnCallNextPatient" type="button">
+                  <i class="fa-solid fa-bullhorn"></i> Call Next
+                </button>
+              </div>
+            </div>
+
+            <!-- ==============================================================
+                 CARD 1: PATIENT REGISTRATION FORM
+                 ============================================================== -->
+            <div class="card" id="patient-registration-section">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">
+                    <i class="fa-solid fa-user-plus text-primary"></i> Patient Registration
+                  </h2>
+                  <span class="card-subtitle">Register new clinical patient directly into Supabase database</span>
+                </div>
+                <span class="badge badge-primary">
+                  <i class="fa-solid fa-database"></i> Live Database Sync
+                </span>
+              </div>
+              <div class="card-body">
+                <form id="patientRegistrationForm">
+                  <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                      <label class="form-label" for="regPatientName">Patient Name *</label>
+                      <input type="text" id="regPatientName" class="form-control" placeholder="e.g. John Doe" required autocomplete="off">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                      <label class="form-label" for="regPatientAge">Age *</label>
+                      <input type="number" id="regPatientAge" class="form-control" placeholder="e.g. 35" min="0" max="130" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                      <label class="form-label" for="regPatientGender">Gender *</label>
+                      <select id="regPatientGender" class="form-select" required>
+                        <option value="" disabled selected>Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-row" style="margin-top: 0.5rem;">
+                    <div class="form-group" style="flex: 2;">
+                      <label class="form-label" for="regPatientPhone">Phone Number *</label>
+                      <input type="tel" id="regPatientPhone" class="form-control" placeholder="e.g. +1 555-0199 or 9876543210" required autocomplete="off">
+                    </div>
+                    <div class="form-group" style="flex: 2;">
+                      <label class="form-label" for="regPatientBloodGroup">Blood Group *</label>
+                      <select id="regPatientBloodGroup" class="form-select" required>
+                        <option value="" disabled selected>Select Blood Group</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="d-flex align-items-center justify-content-between" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color-light);">
+                    <span class="text-muted" style="font-size: var(--font-size-xs);">
+                      <i class="fa-solid fa-shield-halved text-primary"></i> Protected with Row Level Security (RLS)
+                    </span>
+                    <div class="d-flex gap-2">
+                      <button type="reset" class="btn btn-secondary btn-sm">
+                        <i class="fa-solid fa-rotate-left"></i> Reset
+                      </button>
+                      <button type="submit" class="btn btn-primary" id="btnSavePatientInline">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Patient
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- ==============================================================
+                 CARD 2: REGISTERED PATIENTS TABLE
+                 ============================================================== -->
+            <div class="card" id="patients-section">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">
+                    <i class="fa-solid fa-hospital-user text-primary"></i> Registered Patients
+                  </h2>
+                  <span class="card-subtitle" id="patientsTableSubtitle">Connected to Supabase patients table</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="search-input-wrapper" style="min-width: 180px;">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="patientTableFilterInput" class="search-input" style="padding-top: 0.35rem; padding-bottom: 0.35rem; font-size: var(--font-size-xs);" placeholder="Search patients...">
+                  </div>
+                  <button class="btn btn-outline btn-sm" id="btnRefreshPatients" title="Reload from Supabase">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                    <span class="d-none d-sm-inline">Refresh</span>
+                  </button>
+                  <button class="btn btn-primary btn-sm" data-open-modal="modalNewPatient" title="Open Registration Modal">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span class="d-none d-sm-inline">New</span>
+                  </button>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="medical-table">
+                  <thead>
+                    <tr>
+                      <th>Patient Name & ID</th>
+                      <th>Age</th>
+                      <th>Gender</th>
+                      <th>Phone Number</th>
+                      <th>Blood Group</th>
+                      <th style="text-align: right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="patientsTableBody">
+                    <!-- Dynamic rendering by CloudCareApp -->
+                  </tbody>
+                </table>
+              </div>
+              <div class="card-footer flex-between">
+                <span class="text-muted" style="font-size: var(--font-size-xs);" id="patientsFooterCount">
+                  0 patients registered
+                </span>
+                <span class="badge badge-success" id="patientsDatabaseStatusBadge">
+                  <span class="pulse-dot pulse-green"></span> Database Synchronized
+                </span>
+              </div>
+            </div>
+
+            <!-- ==============================================================
+                 DOCTORS MANAGEMENT MODULE (ADD DOCTOR & DIRECTORY)
+                 ============================================================== -->
+            <!-- CARD 3: ADD DOCTOR FORM -->
+            <div class="card" id="add-doctor-section">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">
+                    <i class="fa-solid fa-user-doctor" style="color: var(--color-purple);"></i> Add Doctor
+                  </h2>
+                  <span class="card-subtitle">Register a specialist physician directly into Supabase database</span>
+                </div>
+                <span class="badge" style="background-color: var(--color-purple-bg); color: var(--color-purple); border: 1px solid var(--color-purple-border);">
+                  <i class="fa-solid fa-database"></i> Live Doctors Sync
+                </span>
+              </div>
+              <div class="card-body">
+                <form id="addDoctorForm">
+                  <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                      <label class="form-label" for="docName">Doctor Name *</label>
+                      <input type="text" id="docName" class="form-control" placeholder="e.g. Dr. Jennifer Adams, MD" required autocomplete="off">
+                    </div>
+                    <div class="form-group" style="flex: 2;">
+                      <label class="form-label" for="docSpecialization">Specialization *</label>
+                      <input type="text" id="docSpecialization" list="specializationDatalist" class="form-control" placeholder="e.g. Cardiology, Neurology, Pediatrics" required autocomplete="off">
+                      <datalist id="specializationDatalist">
+                        <option value="Cardiology">Cardiology</option>
+                        <option value="Neurology">Neurology</option>
+                        <option value="Pediatrics">Pediatrics</option>
+                        <option value="Orthopedics">Orthopedics</option>
+                        <option value="Emergency Medicine">Emergency Medicine</option>
+                        <option value="General Surgery">General Surgery</option>
+                        <option value="Dermatology">Dermatology</option>
+                        <option value="Radiology">Radiology</option>
+                        <option value="Anesthesiology">Anesthesiology</option>
+                        <option value="Internal Medicine">Internal Medicine</option>
+                        <option value="Oncology">Oncology</option>
+                        <option value="Gynecology">Gynecology</option>
+                      </datalist>
+                    </div>
+                    <div class="form-group" style="flex: 2;">
+                      <label class="form-label" for="docPhone">Phone Number *</label>
+                      <input type="tel" id="docPhone" class="form-control" placeholder="e.g. +1 555-0182 or 9876543210" required autocomplete="off">
+                    </div>
+                  </div>
+
+                  <div class="d-flex align-items-center justify-content-between" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color-light);">
+                    <span class="text-muted" style="font-size: var(--font-size-xs);">
+                      <i class="fa-solid fa-shield-halved text-primary"></i> Protected with Row Level Security (RLS)
+                    </span>
+                    <div class="d-flex gap-2">
+                      <button type="reset" class="btn btn-secondary btn-sm">
+                        <i class="fa-solid fa-rotate-left"></i> Reset
+                      </button>
+                      <button type="submit" class="btn btn-primary" id="btnSaveDoctorInline" style="background: linear-gradient(135deg, var(--color-purple), #7c3aed); border-color: #6d28d9;">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Doctor
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- CARD 4: DOCTORS DIRECTORY TABLE -->
+            <div class="card" id="doctors-section">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">
+                    <i class="fa-solid fa-stethoscope" style="color: var(--color-purple);"></i> Doctors Directory
+                  </h2>
+                  <span class="card-subtitle" id="doctorsTableSubtitle">Active medical staff registered in Supabase</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="search-input-wrapper" style="min-width: 180px;">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="doctorTableFilterInput" class="search-input" style="padding-top: 0.35rem; padding-bottom: 0.35rem; font-size: var(--font-size-xs);" placeholder="Search doctors...">
+                  </div>
+                  <button class="btn btn-outline btn-sm" id="btnRefreshDoctors" title="Reload from Supabase">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                    <span class="d-none d-sm-inline">Refresh</span>
+                  </button>
+                  <button class="btn btn-primary btn-sm" data-open-modal="modalAddDoctor" title="Open Add Doctor Modal" style="background: linear-gradient(135deg, var(--color-purple), #7c3aed); border-color: #6d28d9;">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span class="d-none d-sm-inline">Add Doctor</span>
+                  </button>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="medical-table">
+                  <thead>
+                    <tr>
+                      <th>Doctor Name & ID</th>
+                      <th>Specialization</th>
+                      <th>Phone Number</th>
+                      <th>Status</th>
+                      <th style="text-align: right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="doctorsTableBody">
+                    <!-- Dynamic rendering by CloudCareApp -->
+                  </tbody>
+                </table>
+              </div>
+              <div class="card-footer flex-between">
+                <span class="text-muted" style="font-size: var(--font-size-xs);" id="doctorsFooterCount">
+                  0 doctors registered
+                </span>
+                <span class="badge badge-success" id="doctorsDatabaseStatusBadge">
+                  <span class="pulse-dot pulse-green"></span> Database Synchronized
+                </span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Column: Wards, Critical Telemetry & Activity Feed -->
+          <div class="d-flex flex-column gap-6">
+
+            <!-- Card: Ward Bed Occupancy Breakdown -->
+            <div class="card" id="wards-section">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">
+                    <i class="fa-solid fa-bed"></i> Bed Occupancy by Ward
+                  </h2>
+                  <span class="card-subtitle">Capacity and availability per department</span>
+                </div>
+                <span class="badge badge-success">5 Wards Active</span>
+              </div>
+              <div class="card-body">
+                <div class="ward-list" id="wardOccupancyList">
+                  <!-- Dynamic rendering -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Card: Live Critical Telemetry Monitor -->
+            <div class="card vitals-monitor-card">
+              <div class="card-header" style="background-color: transparent;">
+                <div class="card-title-group">
+                  <h2 class="card-title text-danger">
+                    <i class="fa-solid fa-heart-pulse"></i> Critical Patient Telemetry
+                  </h2>
+                  <span class="card-subtitle">Live vitals feed from ICU & Trauma bays</span>
+                </div>
+                <span class="badge badge-danger">
+                  <span class="pulse-dot pulse-red"></span> Live Feed
+                </span>
+              </div>
+              <div class="card-body" id="criticalVitalsContainer">
+                <!-- Dynamic rendering -->
+              </div>
+            </div>
+
+            <!-- Card: Recent Activity & Audit Trail -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Hospital Activity Log
+                  </h2>
+                  <span class="card-subtitle">Recent administrative and clinical events</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="timeline-list" id="activityTimelineList">
+                  <!-- Dynamic rendering -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 1: PATIENT REGISTRATION
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalNewPatient">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-solid fa-user-plus text-primary"></i> Register New Patient
+        </h3>
+        <button class="modal-close-btn" data-close-modal aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="newPatientForm">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group" style="flex: 2;">
+              <label class="form-label" for="patientName">Patient Name *</label>
+              <input type="text" id="patientName" class="form-control" placeholder="e.g. Demo Patient" required autocomplete="off">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label class="form-label" for="patientAge">Age *</label>
+              <input type="number" id="patientAge" class="form-control" placeholder="e.g. 45" min="0" max="130" required>
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label class="form-label" for="patientGender">Gender *</label>
+              <select id="patientGender" class="form-select" required>
+                <option value="" disabled selected>Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top: 0.5rem;">
+            <div class="form-group" style="flex: 2;">
+              <label class="form-label" for="patientContact">Phone Number *</label>
+              <input type="tel" id="patientContact" class="form-control" placeholder="e.g. +1 555-0192 or 9876543210" required autocomplete="off">
+            </div>
+            <div class="form-group" style="flex: 2;">
+              <label class="form-label" for="patientBloodGroup">Blood Group *</label>
+              <select id="patientBloodGroup" class="form-select" required>
+                <option value="" disabled selected>Select Blood Group</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSavePatientModal">
+            <i class="fa-solid fa-floppy-disk"></i> Save Patient
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 1B: EDIT PATIENT
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalEditPatient">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-solid fa-pen-to-square text-primary"></i> Edit Patient Details
+        </h3>
+        <button class="modal-close-btn" data-close-modal aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="editPatientForm">
+        <input type="hidden" id="editPatientId">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group" style="flex: 2;">
+              <label class="form-label" for="editPatientName">Patient Name *</label>
+              <input type="text" id="editPatientName" class="form-control" required autocomplete="off">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label class="form-label" for="editPatientAge">Age *</label>
+              <input type="number" id="editPatientAge" class="form-control" min="0" max="130" required>
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label class="form-label" for="editPatientGender">Gender *</label>
+              <select id="editPatientGender" class="form-select" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top: 0.5rem;">
+            <div class="form-group" style="flex: 2;">
+              <label class="form-label" for="editPatientPhone">Phone Number *</label>
+              <input type="tel" id="editPatientPhone" class="form-control" required autocomplete="off">
+            </div>
+            <div class="form-group" style="flex: 2;">
+              <label class="form-label" for="editPatientBloodGroup">Blood Group *</label>
+              <select id="editPatientBloodGroup" class="form-select" required>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnUpdatePatient">
+            <i class="fa-solid fa-check"></i> Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 1C: DELETE PATIENT CONFIRMATION
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalDeletePatient">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 class="modal-title text-danger">
+          <i class="fa-solid fa-triangle-exclamation"></i> Delete Patient Record
+        </h3>
+        <button class="modal-close-btn" data-close-modal aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: var(--font-size-sm); color: var(--color-slate-700); margin-bottom: 0.85rem;">
+          Are you sure you want to permanently delete patient <strong id="deletePatientNameDisplay" class="text-slate-900"></strong> (<code id="deletePatientIdDisplay"></code>)?
+        </p>
+        <p style="font-size: var(--font-size-xs); color: var(--color-danger); background-color: var(--color-danger-bg); border: 1px solid var(--color-danger-border); padding: 0.75rem; border-radius: var(--radius-sm); margin: 0;">
+          <i class="fa-solid fa-circle-exclamation"></i> <strong>Warning:</strong> This will delete the patient directly from your Supabase database table. This action cannot be reversed.
+        </p>
+        <input type="hidden" id="deletePatientIdInput">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmDelete">
+          <i class="fa-solid fa-trash-can"></i> Delete Patient
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 1D: ADD DOCTOR MODAL
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalAddDoctor">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color: var(--color-purple);">
+          <i class="fa-solid fa-user-doctor"></i> Add Doctor
+        </h3>
+        <button class="modal-close-btn" data-close-modal aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="modalAddDoctorForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="modalDocName">Doctor Name *</label>
+            <input type="text" id="modalDocName" class="form-control" placeholder="e.g. Dr. Jennifer Adams, MD" required autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modalDocSpecialization">Specialization *</label>
+            <input type="text" id="modalDocSpecialization" list="modalSpecializationDatalist" class="form-control" placeholder="e.g. Cardiology, Neurology, Pediatrics" required autocomplete="off">
+            <datalist id="modalSpecializationDatalist">
+              <option value="Cardiology">Cardiology</option>
+              <option value="Neurology">Neurology</option>
+              <option value="Pediatrics">Pediatrics</option>
+              <option value="Orthopedics">Orthopedics</option>
+              <option value="Emergency Medicine">Emergency Medicine</option>
+              <option value="General Surgery">General Surgery</option>
+              <option value="Dermatology">Dermatology</option>
+              <option value="Radiology">Radiology</option>
+              <option value="Anesthesiology">Anesthesiology</option>
+              <option value="Internal Medicine">Internal Medicine</option>
+              <option value="Oncology">Oncology</option>
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modalDocPhone">Phone Number *</label>
+            <input type="tel" id="modalDocPhone" class="form-control" placeholder="e.g. +1 555-0182 or 9876543210" required autocomplete="off">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveDoctorModal" style="background: linear-gradient(135deg, var(--color-purple), #7c3aed); border-color: #6d28d9;">
+            <i class="fa-solid fa-floppy-disk"></i> Save Doctor
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 1E: EDIT DOCTOR MODAL
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalEditDoctor">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color: var(--color-purple);">
+          <i class="fa-solid fa-pen-to-square"></i> Edit Doctor Details
+        </h3>
+        <button class="modal-close-btn" data-close-modal aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="editDoctorForm">
+        <input type="hidden" id="editDoctorId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="editDoctorName">Doctor Name *</label>
+            <input type="text" id="editDoctorName" class="form-control" required autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editDoctorSpecialization">Specialization *</label>
+            <input type="text" id="editDoctorSpecialization" list="modalSpecializationDatalist" class="form-control" required autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editDoctorPhone">Phone Number *</label>
+            <input type="tel" id="editDoctorPhone" class="form-control" required autocomplete="off">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnUpdateDoctor" style="background: linear-gradient(135deg, var(--color-purple), #7c3aed); border-color: #6d28d9;">
+            <i class="fa-solid fa-check"></i> Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 1F: DELETE DOCTOR CONFIRMATION
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalDeleteDoctor">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 class="modal-title text-danger">
+          <i class="fa-solid fa-triangle-exclamation"></i> Delete Doctor Record
+        </h3>
+        <button class="modal-close-btn" data-close-modal aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: var(--font-size-sm); color: var(--color-slate-700); margin-bottom: 0.85rem;">
+          Are you sure you want to permanently remove <strong id="deleteDoctorNameDisplay" class="text-slate-900"></strong> (<code id="deleteDoctorIdDisplay"></code>) from the doctors registry?
+        </p>
+        <p style="font-size: var(--font-size-xs); color: var(--color-danger); background-color: var(--color-danger-bg); border: 1px solid var(--color-danger-border); padding: 0.75rem; border-radius: var(--radius-sm); margin: 0;">
+          <i class="fa-solid fa-circle-exclamation"></i> <strong>Warning:</strong> This will delete the doctor directly from your Supabase database. This action cannot be reversed.
+        </p>
+        <input type="hidden" id="deleteDoctorIdInput">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmDeleteDoctor">
+          <i class="fa-solid fa-trash-can"></i> Delete Doctor
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 2: BOOK APPOINTMENT
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalBookAppointment">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-regular fa-calendar-plus text-primary"></i> Schedule Doctor Appointment
+        </h3>
+        <button class="modal-close-btn" data-close-modal aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="bookAppointmentForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="aptPatientName">Patient Full Name *</label>
+            <input type="text" id="aptPatientName" class="form-control" placeholder="e.g. Thomas Wayne" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="aptPatientAge">Age</label>
+              <input type="number" id="aptPatientAge" class="form-control" placeholder="e.g. 38" min="0" max="120">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="aptPatientGender">Gender</label>
+              <select id="aptPatientGender" class="form-select">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="aptDepartment">Department *</label>
+              <select id="aptDepartment" class="form-select" required>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Neurology">Neurology</option>
+                <option value="Pediatrics">Pediatrics</option>
+                <option value="Orthopedics">Orthopedics</option>
+                <option value="General Medicine">General Medicine</option>
+                <option value="Emergency Medicine">Emergency Medicine</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="aptDoctor">Consulting Doctor *</label>
+              <select id="aptDoctor" class="form-select" required>
+                <option value="Dr. Robert Martinez">Dr. Robert Martinez (Cardiologist)</option>
+                <option value="Dr. Emily Vance">Dr. Emily Vance (Neurologist)</option>
+                <option value="Dr. Rajesh Patel">Dr. Rajesh Patel (Trauma Specialist)</option>
+                <option value="Dr. Elena Rostova">Dr. Elena Rostova (Pediatrician)</option>
+                <option value="Dr. David Kim">Dr. David Kim (Orthopedic Surgeon)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="aptDate">Appointment Date *</label>
+              <input type="text" id="aptDate" class="form-control" value="Today" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="aptTime">Preferred Time *</label>
+              <select id="aptTime" class="form-select" required>
+                <option value="09:00 AM">09:00 AM</option>
+                <option value="10:00 AM">10:00 AM</option>
+                <option value="11:30 AM">11:30 AM</option>
+                <option value="02:00 PM">02:00 PM</option>
+                <option value="03:30 PM">03:30 PM</option>
+                <option value="04:45 PM">04:45 PM</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="aptType">Appointment Type</label>
+              <select id="aptType" class="form-select">
+                <option value="First Visit">First Consultation</option>
+                <option value="Follow-up">Follow-up</option>
+                <option value="Routine">Routine Checkup</option>
+                <option value="Pre-Op">Pre-Operative</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="aptReason">Reason for Visit</label>
+              <input type="text" id="aptReason" class="form-control" placeholder="e.g. Chest discomfort, headache">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-calendar-check"></i> Confirm Appointment
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 3: SUPABASE CLOUD SETUP & CONFIGURATION
+       ==================================================================== -->
+  <div class="modal-overlay" id="modalSupabaseSetup">
+    <div class="modal-card" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-solid fa-bolt-lightning text-primary"></i> Supabase Cloud Database Setup
+        </h3>
+        <button class="modal-close-btn" data-close-modal aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="supabaseConfigForm">
+        <div class="modal-body">
+          <p style="font-size: var(--font-size-sm); margin-bottom: 1.25rem; color: var(--color-slate-600);">
+            CloudCare has built-in support for <strong>Supabase PostgreSQL</strong>. Enter your project URL and public anon key below, or test the connection. In the absence of credentials, CloudCare runs in local persistence mode.
+          </p>
+
+          <div class="form-group">
+            <label class="form-label" for="supabaseUrl">Supabase Project URL</label>
+            <input type="url" id="supabaseUrl" class="form-control" placeholder="https://your-project-id.supabase.co">
+            <span style="font-size: 0.72rem; color: var(--color-slate-400);">From your Supabase Project Settings &gt; API &gt; Project URL</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="supabaseKey">Supabase Public Anon Key</label>
+            <input type="password" id="supabaseKey" class="form-control" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+            <span style="font-size: 0.72rem; color: var(--color-slate-400);">From your Supabase Project Settings &gt; API &gt; Project API keys (anon / public)</span>
+          </div>
+
+          <!-- Security Notice Alert -->
+          <div style="background-color: #fef2f2; border: 1px solid #fecaca; padding: 0.75rem 1rem; border-radius: var(--radius-md); margin-bottom: 1rem; font-size: 0.78rem; color: #991b1b; display: flex; align-items: flex-start; gap: 0.6rem;">
+            <i class="fa-solid fa-shield-halved" style="font-size: 1.1rem; margin-top: 0.1rem; color: #ef4444;"></i>
+            <div>
+              <strong>Security Requirement:</strong> Always use your public <code>anon</code> API key from Supabase Project Settings &gt; API. <strong>Never</strong> paste your secret <code>service_role</code> key into browser client applications.
+            </div>
+          </div>
+
+          <!-- Quick SQL Schema Reference Box -->
+          <div style="margin-top: 1.25rem; background-color: var(--color-slate-900); color: #f8fafc; padding: 1.1rem; border-radius: var(--radius-md); font-size: 0.75rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+              <span style="color: #38bdf8; font-weight: 600;"><i class="fa-solid fa-lock"></i> Row Level Security (RLS) SQL Script</span>
+              <button type="button" class="btn btn-outline btn-sm" id="btnCopyRlsSql" style="color: #38bdf8; border-color: #0284c7; padding: 0.2rem 0.6rem; font-size: 0.7rem;">
+                <i class="fa-regular fa-copy"></i> Copy SQL
+              </button>
+            </div>
+            <p style="color: #94a3b8; margin-bottom: 0.5rem;">
+              To enable browser access with RLS in Supabase, execute this in your <strong>Supabase SQL Editor</strong>:
+            </p>
+            <pre id="rlsSqlContent" style="color: #a7f3d0; font-family: var(--font-family-mono); overflow-x: auto; white-space: pre-wrap; font-size: 0.72rem; line-height: 1.4;">
+-- 1. Ensure patients table exists
+CREATE TABLE IF NOT EXISTS patients (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  age INT,
+  gender TEXT,
+  phone TEXT,
+  contact TEXT,
+  bloodGroup TEXT,
+  blood_group TEXT,
+  status TEXT DEFAULT 'Registered',
+  ward TEXT DEFAULT 'General Ward',
+  bed TEXT DEFAULT 'Assigned in Ward',
+  doctor TEXT DEFAULT 'Attending Physician',
+  condition TEXT DEFAULT 'General Evaluation',
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- 2. Enable Row Level Security (RLS) on patients
+ALTER TABLE patients ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow public read on patients" ON patients FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "Allow public insert on patients" ON patients FOR INSERT TO anon, authenticated WITH CHECK (true);
+CREATE POLICY "Allow public update on patients" ON patients FOR UPDATE TO anon, authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public delete on patients" ON patients FOR DELETE TO anon, authenticated USING (true);
+
+-- 3. Ensure doctors table exists
+CREATE TABLE IF NOT EXISTS doctors (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  specialization TEXT,
+  specialty TEXT,
+  phone TEXT,
+  contact TEXT,
+  department TEXT,
+  room TEXT,
+  status TEXT DEFAULT 'On Duty',
+  appointmentsCount INT DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- 4. Enable Row Level Security (RLS) on doctors
+ALTER TABLE doctors ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow public read on doctors" ON doctors FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "Allow public insert on doctors" ON doctors FOR INSERT TO anon, authenticated WITH CHECK (true);
+CREATE POLICY "Allow public update on doctors" ON doctors FOR UPDATE TO anon, authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public delete on doctors" ON doctors FOR DELETE TO anon, authenticated USING (true);</pre>
+          </div>
+        </div>
+        <div class="modal-footer flex-between">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnResetSupabase">
+            <i class="fa-solid fa-rotate-left"></i> Reset to Local
+          </button>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline" id="btnTestSupabase">
+              <i class="fa-solid fa-network-wired"></i> Test Connection
+            </button>
+            <button type="submit" class="btn btn-primary">
+              <i class="fa-solid fa-floppy-disk"></i> Save & Connect
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- ====================================================================
+       SCRIPTS ARCHITECTURE
+       ==================================================================== -->
+  <script src="env/supabase-config.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/db-service.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
